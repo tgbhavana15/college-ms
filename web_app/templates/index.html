@@ -1,0 +1,128 @@
+ollege M SSSS/web_app/templates/index.html</path>
+<content one by one.>
+{% extends "base.html" %}
+
+{% block title %}Dashboard - College Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+    
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Total Students</h6>
+                        <h2 class="mb-0">{{ total_students }}</h2>
+                    </div>
+                    <div class="icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Total Lecturers</h6>
+                        <h2 class="mb-0">{{ total_lecturers }}</h2>
+                    </div>
+                    <div class="icon">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Total Branches</h6>
+                        <h2 class="mb-0">{{ branches|length }}</h2>
+                    </div>
+                    <div class="icon">
+                        <i class="bi bi-building"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3"><i class="bi bi-lightning-charge"></i> Quick Actions</h4>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('add_student') }}" class="text-decoration-none">
+                <div class="card text-center p-4">
+                    <i class="bi bi-person-plus display-4 text-primary"></i>
+                    <h5 class="mt-3">Add Student</h5>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('add_lecturer') }}" class="text-decoration-none">
+                <div class="card text-center p-4">
+                    <i class="bi bi-person-plus-fill display-4 text-success"></i>
+                    <h5 class="mt-3">Add Lecturer</h5>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('students') }}" class="text-decoration-none">
+                <div class="card text-center p-4">
+                    <i class="bi bi-people display-4 text-info"></i>
+                    <h5 class="mt-3">View Students</h5>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('lecturers') }}" class="text-decoration-none">
+                <div class="card text-center p-4">
+                    <i class="bi bi-person-badge display-4 text-warning"></i>
+                    <h5 class="mt-3">View Lecturers</h5>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Branches Overview -->
+    <div class="row">
+        <div class="col-12">
+            <h4 class="mb-3"><i class="bi bi-diagram-3"></i> Branches Overview</h4>
+        </div>
+        {% if branches %}
+            {% for branch_name, branch in branches.items() %}
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-building"></i> {{ branch_name }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1"><strong>Sections:</strong> {{ branch.sections|length }}</p>
+                        <p class="mb-1"><strong>Students:</strong> 
+                            {% set student_count = namespace(total=0) %}
+                            {% for section in branch.sections.values() %}
+                                {% set student_count.total = student_count.total + section.students|length %}
+                            {% endfor %}
+                            {{ student_count.total }}
+                        </p>
+                        <p class="mb-0"><strong>Lecturers:</strong> {{ branch.lecturers|length }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> No branches found. <a href="{{ url_for('seed') }}">Click here</a> to seed sample data or add students/lecturers manually.
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
